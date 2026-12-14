@@ -83,10 +83,27 @@ The dashboard calculates current reporting completeness, timeliness, facility sc
 ## Tech stack
 Python, pandas, NumPy, SQLite-ready SQL, Streamlit, Plotly, pytest and GitHub Actions.
 
-## About me
-**Kwa Joseph Che**  
-Medical Laboratory Scientist | MPH | Health Project Manager  
-[LinkedIn](https://www.linkedin.com/in/kwa-joseph-che-969a1922b) | [GitHub](https://github.com/kwa_joseph_che)
+## About Me
+
+### 👋 Kwa Joseph Che — MPH, BSc MLS
+
+**Medical Laboratory Scientist | Health Project Manager | Health Data Analyst**  
+📍 Bamenda, Cameroon
+
+> Turning laboratory and health-facility data into decisions that keep services running and improve care.
+
+With **8 years of experience with CHS**, I supervise a **26-facility laboratory network** and support **100+ staff**. I combine frontline laboratory expertise with data analytics to monitor facility performance, strengthen reporting quality, and help managers spot gaps early and act on them.
+
+| At a glance | |
+| --- | --- |
+| 🎓 **Qualifications** | MPH · BSc in Medical Laboratory Science (MLS) |
+| 🧪 **Experience** | 8 years with CHS |
+| 🏥 **Network** | 26 facilities · 100+ staff |
+| 📊 **Tools** | Python · SQL · Power BI · DHIS2 |
+| 🔭 **Focus** | Facility performance, data quality & decision-ready dashboards |
+
+**Let's connect:** [LinkedIn](https://www.linkedin.com/in/kwa-joseph-che-969a1922b) · [GitHub](https://github.com/kwa-joseph-che)
 
 ## License
+
 MIT.
