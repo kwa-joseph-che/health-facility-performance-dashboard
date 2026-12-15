@@ -19,3 +19,11 @@ def test_score_is_bounded():
 def test_early_warning_returns_expected_columns():
     clean, _ = clean_data(sample())
     assert list(early_warnings(clean).columns) == ["facility_id","facility_name","district","alerts"]
+
+from src.analysis import kpis, district_summary, stockout_summary, data_quality_summary, monthly_trends
+def test_kpis_and_summaries():
+    clean, errors = clean_data(sample()); k = kpis(clean)
+    assert k["facilities"] == 1 and 0 <= k["completeness_pct"] <= 100
+    assert not district_summary(clean).empty and not stockout_summary(clean).empty
+    assert not monthly_trends(clean).empty
+    assert data_quality_summary(sample(), clean, errors)["count"].ge(0).all()
