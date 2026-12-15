@@ -1,109 +1,54 @@
 # Health Facility Performance Dashboard
 
-A reproducible analytics portfolio project for monitoring reporting completeness, reporting timeliness, service activity, malaria trends, stock-outs and facility performance across a network of 26 health facilities.
+[![Tests](https://github.com/kwa-joseph-che/health-facility-performance-dashboard/actions/workflows/tests.yml/badge.svg)](https://github.com/kwa-joseph-che/health-facility-performance-dashboard/actions/workflows/tests.yml)
+![Python](https://img.shields.io/badge/Python-3.11-blue) ![Streamlit](https://img.shields.io/badge/Streamlit-live-red)
 
-> **Data notice:** All facility names, records, coordinates (if added), and indicator values in this repository are synthetic and generated for demonstration. No real patient or facility data are used.
+**Live app:** https://health-facility-performance-dashboard.streamlit.app/
 
-## Problem statement
-Routine health information is often spread across monthly reports. Managers need a concise way to identify missing reports, compare facilities, monitor service trends and follow up early warning signals.
+> **Synthetic-data disclaimer:** All records are simulated for demonstration. This project contains no real patient or facility data and must not be used for clinical or operational decisions.
 
-## Objectives
-- Monitor reporting completeness and timeliness.
-- Compare facility performance using a transparent composite score.
-- Explore service trends and malaria positivity by district.
-- Flag repeated missing reports, declining OPD activity and stock pressure.
-- Export cleaned data, quality issues and facility scorecards.
+## Overview
+Interactive healthcare analytics dashboard monitoring **26 synthetic facilities** across six district groupings over **36 months (Jan 2024–Dec 2026)**, with 938 raw records including deliberate data-quality issues.
+
+## Problem and objectives
+Health managers need timely visibility of service delivery, reporting quality, malaria burden, stock-outs and facilities needing support. This project demonstrates reproducible cleaning, transparent scoring, early warnings and decision-ready downloads.
+
+## Key findings (synthetic data)
+- 702,981 outpatient visits; 198,614 malaria tests; 48,090 positives; **24.2% positivity**.
+- Reporting completeness **91.5%**; mean timeliness **82.8%**; mean facility score **83.9/100**.
+- 835 stock-out days across 278 facility-months; 3 facilities trigger early-warning rules.
+- Data quality: 2 duplicates removed, 8 negative values and 12 positives-exceeding-tests set missing; 80 missing reports.
+
+## Features
+Executive KPIs; date/district/facility filters; monthly trends; district comparison; facility ranking, scorecards and comparison; stock-out monitoring; early-warning alerts; data-quality audit; CSV downloads for filtered data, scorecards, district/stock-out summaries, alerts, KPI report and error log; methodology in-app.
+
+## Screenshots
+![Monthly trends](docs/screenshots/trends.png)
+![Facility scorecard](docs/screenshots/scorecard.png)
+![District completeness](docs/screenshots/districts.png)
 
 ## Dataset and data dictionary
-The fixed-seed generator creates 26 facilities across six synthetic district groupings for 36 months (January 2024–December 2026). The output contains 938 rows after deliberate duplicate injection; expected unique facility-month records are 936.
-
-| Field | Description |
-|---|---|
-| facility_id, facility_name | Synthetic facility identifier and label |
-| facility_type | Hospital, Health Centre or Clinic |
-| district | Synthetic district grouping |
-| facility_size | Synthetic facility-size proxy |
-| month | Reporting month |
-| report_submitted | 1 if a report was submitted, otherwise 0 |
-| reporting_timeliness_pct | Timeliness score (0–100) |
-| opd_visits, anc_visits, deliveries | Service activity counts |
-| malaria_tests, malaria_positives | Malaria testing and positive counts |
-| immunization_doses, hiv_tests, lab_tests | Other service counts |
-| staff_on_duty | Staff count proxy |
-| stockout_days | Reported stock-out days in month |
+`data/raw/facility_monthly.csv`: facility_id, facility_name, facility_type, district, facility_size, month, report_submitted, reporting_timeliness_pct, opd_visits, malaria_tests, malaria_positives, anc_visits, deliveries, immunization_doses, hiv_tests, lab_tests, staff_on_duty, stockout_days. SQL examples in `sql/indicators.sql`; SQLite build in `src/database.py`.
 
 ## Methodology
-1. Generate deterministic synthetic records with seasonal variation and reporting gaps.
-2. Validate and clean data: remove exact duplicates, flag negative values and flag malaria positives greater than tests.
-3. Calculate facility scorecards and monthly/district indicators.
-4. Apply early-warning rules to recent reporting, OPD and stock-out patterns.
-5. Explore results in Streamlit and export outputs for further analysis.
+Duplicates removed; negative indicators and malaria positives exceeding tests set to missing and logged. Completeness = submitted/expected facility-months. Positivity = valid positives/valid tests. Score = 40% completeness + 25% timeliness + 20% relative OPD activity + 15% stock availability. Alerts: 2+ missing reports in last 3 months, >20% OPD decline, or mean stock-out days ≥3.
 
-### Composite performance score
-`Score = 0.40 × completeness + 0.25 × timeliness + 0.20 × service_score + 0.15 × stock_score`.
-
-- Completeness = submitted reports / expected reports × 100.
-- Timeliness = mean reported timeliness percentage.
-- Service score = facility mean OPD visits relative to the highest facility mean, capped at 100.
-- Stock score = max(0, 100 − 5 × mean stock-out days).
-
-This is a demonstration score, not a validated national performance measure. It should be adapted with stakeholders before operational use.
-
-## Repository structure
-- `data/raw/`: generated synthetic CSV.
-- `data/cleaned/`: reserved for cleaned exports.
-- `src/`: data generation, cleaning, scoring and alerts.
-- `app/`: Streamlit dashboard.
-- `sql/`: reusable indicator queries.
-- `notebooks/`: space for exploratory notebooks.
-- `tests/`: automated tests.
-- `.github/workflows/`: CI test workflow.
+## Tech stack
+Python, pandas, NumPy, Plotly, Streamlit, SQL/SQLite, pytest, GitHub Actions.
 
 ## Run locally
 ```bash
-python -m venv .venv
-# Windows PowerShell: .venv\Scripts\Activate.ps1
-# macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-python -m src.generate_data
+PYTHONPATH=. pytest -q
 streamlit run app/streamlit_app.py
 ```
+Tests: **4 passed**; Streamlit AppTest verified with no exceptions and correct headline metrics.
 
-Run tests with `pytest -q`.
+## Limitations and future work
+Synthetic data; relative OPD component favours larger facilities; no DHIS2 live connection, authentication, forecasting or geospatial layer yet. Future: DHIS2 API, role-based access, anomaly detection, PDF scorecards.
 
-## Key insights
-The dashboard calculates current reporting completeness, timeliness, facility scores, district malaria positivity and warning flags from the generated dataset at runtime. Results should be regenerated and reviewed after changing the seed or assumptions; no fixed operational conclusion is claimed from synthetic data.
-
-## Limitations and next steps
-- Synthetic data cannot represent real service delivery or validate causal explanations.
-- The composite score uses illustrative weights and a facility-size-sensitive service proxy.
-- The map layer and statistical trend detection can be added when verified facility coordinates and operational requirements are available.
-- Next steps: add a verified facility master list, configurable indicator targets, district maps, robust seasonal anomaly detection, role-based access, and a secure DHIS2 API integration.
-
-## Tech stack
-Python, pandas, NumPy, SQLite-ready SQL, Streamlit, Plotly, pytest and GitHub Actions.
-
-## About Me
-
-### 👋 Kwa Joseph Che — MPH, BSc MLS
-
-**Medical Laboratory Scientist | Health Project Manager | Health Data Analyst**  
-📍 Bamenda, Cameroon
-
-> Turning laboratory and health-facility data into decisions that keep services running and improve care.
-
-With **8 years of experience with CHS**, I supervise a **26-facility laboratory network** and support **100+ staff**. I combine frontline laboratory expertise with data analytics to monitor facility performance, strengthen reporting quality, and help managers spot gaps early and act on them.
-
-| At a glance | |
-| --- | --- |
-| 🎓 **Qualifications** | MPH · BSc in Medical Laboratory Science (MLS) |
-| 🧪 **Experience** | 8 years with CHS |
-| 🏥 **Network** | 26 facilities · 100+ staff |
-| 📊 **Tools** | Python · SQL · Power BI · DHIS2 |
-| 🔭 **Focus** | Facility performance, data quality & decision-ready dashboards |
-
-**Let's connect:** [LinkedIn](https://www.linkedin.com/in/kwa-joseph-che-969a1922b) · [GitHub](https://github.com/kwa-joseph-che)
+## About me
+**Kwa Joseph Che — MPH, BSc Medical Laboratory Sciences.** Medical Laboratory Scientist, Health Project Manager and Health Data Analyst in Bamenda, Cameroon, supervising a 26-facility laboratory network and training 100+ staff. Python · SQL · Power BI · DHIS2. [LinkedIn](https://www.linkedin.com/in/kwa-joseph-che-969a1922b) · [GitHub](https://github.com/kwa-joseph-che)
 
 ## License
-
-MIT.
+MIT
